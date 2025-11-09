@@ -1,0 +1,95 @@
+SELECT * FROM Medicos;
+
+SELECT * FROM Pacientes WHERE grupo_sanguineo = 'A+';
+
+SELECT COUNT(*) AS total_citas FROM Citas;
+
+SELECT * FROM Tratamientos WHERE resultado = 'Completo';
+
+SELECT * FROM Facturas WHERE estado_pago = 'Pendiente'
+
+SELECT
+    c.id_cita,
+    p.nombre AS nombre_paciente,
+    p.apellido AS apellido_paciente,
+    m.nombre AS nombre_medico,
+    m.apellido AS apellido_medico,
+    c.fecha_hora,
+    c.motivo,
+    c.estado
+FROM Citas c
+JOIN Pacientes p ON c.id_paciente = p.id_paciente
+JOIN Medicos m ON c.id_medico = m.id_medico;
+
+
+SELECT
+    m.nombre,
+    m.apellido,
+    COUNT(c.id_cita) AS numero_citas
+FROM Medicos m
+JOIN Citas c ON m.id_medico = c.id_medico
+GROUP BY m.id_medico, m.nombre, m.apellido
+ORDER BY numero_citas DESC;
+
+
+SELECT
+    p.nombre,
+    p.apellido,
+    SUM(f.monto) AS monto_total_facturado
+FROM Pacientes p
+JOIN Facturas f ON p.id_paciente = f.id_paciente
+GROUP BY p.id_paciente, p.nombre, p.apellido
+ORDER BY monto_total_facturado DESC;
+
+SELECT DISTINCT
+    p.nombre,
+    p.apellido
+FROM Pacientes p
+JOIN Facturas f ON p.id_paciente = f.id_paciente
+JOIN Tratamientos t ON f.id_tratamiento = t.id_tratamiento
+WHERE t.resultado = 'Completo';
+
+
+SELECT
+    tipo_tratamiento,
+    resultado,
+    COUNT(*) AS numero_tratamientos
+FROM Tratamientos
+GROUP BY tipo_tratamiento, resultado
+ORDER BY tipo_tratamiento, resultado;
+
+
+SELECT nombre, apellido
+FROM Pacientes
+WHERE id_paciente IN (SELECT id_paciente FROM Citas WHERE id_medico = 5);
+
+
+SELECT nombre, apellido
+FROM Medicos
+WHERE id_medico IN (SELECT id_medico FROM Citas WHERE estado = 'Completada');
+
+SELECT tipo_tratamiento, resultado
+FROM Tratamientos
+WHERE id_tratamiento IN (SELECT id_tratamiento FROM Facturas WHERE estado_pago = 'Pendiente');
+
+SELECT nombre, apellido
+FROM Pacientes
+WHERE id_paciente IN (SELECT id_paciente FROM Facturas WHERE monto > 1000);
+
+SELECT id_cita, fecha_hora, motivo
+FROM Citas
+WHERE id_cita IN (SELECT id_cita FROM Tratamientos);
+
+
+SELECT DISTINCT
+    p.nombre,
+    p.apellido
+FROM Pacientes p
+JOIN Facturas f ON p.id_paciente = f.id_paciente
+JOIN Tratamientos t ON f.id_tratamiento = t.id_tratamiento
+WHERE t.resultado = 'Completo';
+
+
+
+
+
